@@ -1,19 +1,27 @@
-# React + Vite
+# Coleção de Jogos
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Projeto final do Módulo 5 de Redes de Comunicação.
 
-Currently, two official plugins are available:
+**Alunos:** 2224090-cyber (Feature A, Acrescentar) · <nome do colega> (Feature B, Explorar e apagar)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## API
 
-## React Compiler
+Um item:
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+```json
+{ "id": 1, "name": "Celeste", "platform": "PC", "hours": 40 }
+```
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+Campos: `name` (texto), `platform` (escolha: PC, PlayStation, Xbox, Switch), `hours` (número ≥ 0), `id` (número, criado pelo server).
 
-## Expanding the ESLint configuration
+| Rota | Recebe | Responde |
+|---|---|---|
+| `GET /api/jogos` | nada | `200` + array de itens |
+| `POST /api/jogos` | `{ name, platform, hours }` | `201` + o item novo (com `id`) · `400` + `{ error }` se a validação falhar |
+| `DELETE /api/jogos/:id` | nada | `204` sem corpo · `404` + `{ error }` se o item não existe |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Regras:
+
+- O `POST` devolve o item com os mesmos campos que o `GET` dá.
+- O `id` novo é o maior id existente + 1 (nunca `length + 1`, porque o `DELETE` deixa buracos).
+- O server corre em `http://localhost:3001`.
