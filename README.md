@@ -1,27 +1,81 @@
 # Coleção de Jogos
 
-Projeto final do Módulo 5 de Redes de Comunicação.
+Projeto final de Redes de Comunicação — aplicação React (Vite) e API REST com Express.
 
-**Alunos:** 2224090-cyber (Feature A, Acrescentar) · <nome do colega> (Feature B, Explorar e apagar)
+## Tema e formato dos dados
 
-## API
+A aplicação permite gerir uma coleção de jogos. Cada jogo tem um identificador, um nome, uma plataforma e o número de horas jogadas.
 
-Um item:
+Exemplo de jogo:
 
 ```json
-{ "id": 1, "name": "Celeste", "platform": "PC", "hours": 40 }
+{
+  "id": 1,
+  "name": "Minecraft",
+  "platform": "PC",
+  "hours": 120
+}
 ```
 
-Campos: `name` (texto), `platform` (escolha: PC, PlayStation, Xbox, Switch), `hours` (número ≥ 0), `id` (número, criado pelo server).
+Valores previstos para `platform`: `PC`, `PS5` e `Switch`.
 
-| Rota | Recebe | Responde |
-|---|---|---|
-| `GET /api/jogos` | nada | `200` + array de itens |
-| `POST /api/jogos` | `{ name, platform, hours }` | `201` + o item novo (com `id`) · `400` + `{ error }` se a validação falhar |
-| `DELETE /api/jogos/:id` | nada | `204` sem corpo · `404` + `{ error }` se o item não existe |
+## Contrato da API
 
-Regras:
+A API será disponibilizada pelo servidor Express em `http://localhost:3000` e utilizará JSON.
 
-- O `POST` devolve o item com os mesmos campos que o `GET` dá.
-- O `id` novo é o maior id existente + 1 (nunca `length + 1`, porque o `DELETE` deixa buracos).
-- O server corre em `http://localhost:3001`.
+| Método | Rota | Pedido | Resposta esperada |
+|---|---|---|---|
+| `GET` | `/api/jogos` | Sem corpo | `200 OK` e um array com todos os jogos. |
+| `POST` | `/api/jogos` | `{ "name": "Minecraft", "platform": "PC", "hours": 120 }` | `201 Created` e o jogo criado, incluindo o `id`. |
+| `DELETE` | `/api/jogos/:id` | O `id` é indicado no URL. | `204 No Content` quando apagado; `404 Not Found` se não existir. |
+
+### Validação do POST
+
+- `name` é obrigatório e não pode ficar vazio.
+- `platform` é obrigatório e deve corresponder a uma opção disponível (`PC`, `PS5` ou `Switch`).
+- `hours` é obrigatório, tem de ser numérico e maior ou igual a zero.
+- Se os dados forem inválidos, a API responde `400 Bad Request` com `{ "error": "mensagem" }` e não guarda o jogo.
+- Se forem válidos, o servidor cria um `id` novo, guarda o jogo e responde `201 Created` com o objeto criado.
+
+### Regras comuns
+
+- Os objetos devolvidos por `GET` e `POST` têm exatamente os mesmos campos: `id`, `name`, `platform` e `hours`.
+- Os identificadores são criados pelo servidor e são únicos.
+- Os dados serão persistidos no ficheiro `server/jogos.json`.
+- A rota DELETE responde sem corpo (`204`) quando a operação tem sucesso.
+- Em erros `400` e `404`, a resposta é um objeto JSON com a propriedade `error`.
+
+## Responsabilidades
+
+- Aluno 1: Feature A — acrescentar jogos (rota `POST` e formulário React).
+- Aluno 2: Feature B — explorar e apagar jogos (rota `DELETE`, botão apagar, pesquisa e filtro).
+- `App.jsx` e a integração entre client e server são partilhados; combinar alterações antes de editar estes ficheiros.
+
+## Como executar o projeto
+
+O projeto utiliza dois terminais, um para o client e outro para o servidor.
+
+### Client React
+
+Na pasta `client/`:
+
+```bash
+npm install
+npm run dev
+```
+
+### Servidor Express
+
+Na pasta `server/`:
+
+```bash
+npm install
+npm run dev
+```
+
+O servidor fica disponível em `http://localhost:3000`. Nesta etapa estão configurados o Express, o CORS e o middleware para receber JSON. As rotas da API serão implementadas nos commits seguintes.
+
+## Estado do projeto
+
+- Commit 1: definição do tema, estrutura inicial do client e contrato da API.
+- Commit 2: criação do servidor Express, configuração do CORS e suporte para pedidos com JSON.
