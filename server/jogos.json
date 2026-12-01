@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "name": "Minecraft",
+    "platform": "PC",
+    "hours": 120
+  },
+  {
+    "id": 2,
+    "name": "Grand Theft Auto V",
+    "platform": "PC",
+    "hours": 80
+  },
+  {
+    "id": 3,
+    "name": "EA Sports FC 25",
+    "platform": "PS5",
+    "hours": 50
+  },
+  {
+    "id": 4,
+    "name": "God of War Ragnarök",
+    "platform": "PS5",
+    "hours": 35
+  },
+  {
+    "id": 5,
+    "name": "The Legend of Zelda: Tears of the Kingdom",
+    "platform": "Switch",
+    "hours": 60
+  }
+]
