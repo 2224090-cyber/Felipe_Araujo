@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 // Apresenta um único jogo da coleção.
-export default function Item({ jogo, onApagar }) {
+export default function Item({ jogo, onApagar, isGostado, onToggleGosto }) {
   const [aApagar, setAApagar] = useState(false)
   const [erro, setErro] = useState('')
 
@@ -25,14 +25,26 @@ export default function Item({ jogo, onApagar }) {
       <h3>{jogo.name}</h3>
       <p className="hours"><strong>{jogo.hours}</strong> horas jogadas</p>
       {erro && <p className="card-error" role="alert">{erro}</p>}
-      <button
-        type="button"
-        className="delete-button"
-        onClick={handleApagar}
-        disabled={aApagar}
-      >
-        {aApagar ? 'A apagar…' : 'Apagar'}
-      </button>
+      <div className="card-actions">
+        <button
+          type="button"
+          className={`like-button${isGostado ? ' is-liked' : ''}`}
+          onClick={() => onToggleGosto(jogo.id)}
+          aria-label={isGostado ? `Remover ${jogo.name} dos gostos` : `Adicionar ${jogo.name} aos gostos`}
+          aria-pressed={isGostado}
+        >
+          <span aria-hidden="true">{isGostado ? '♥' : '♡'}</span>
+          {isGostado ? 'Gostado' : 'Gosto'}
+        </button>
+        <button
+          type="button"
+          className="delete-button"
+          onClick={handleApagar}
+          disabled={aApagar}
+        >
+          {aApagar ? 'A apagar…' : 'Apagar'}
+        </button>
+      </div>
     </article>
   )
 }

@@ -5,9 +5,27 @@ import './App.css'
 
 const API_URL = 'http://localhost:3000/api/jogos'
 const plataformas = ['PC', 'PS5', 'Switch']
+const GOSTOS_STORAGE_KEY = 'colecao-jogos:gostos'
 
 function normalizar(texto) {
   return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+}
+
+function carregarGostosGuardados() {
+  try {
+    const guardados = window.localStorage.getItem(GOSTOS_STORAGE_KEY)
+    if (!guardados) return { ids: [], erro: '' }
+
+    const ids = JSON.parse(guardados)
+    if (!Array.isArray(ids) || !ids.every((id) => Number.isSafeInteger(id))) {
+      throw new Error('Formato de gostos guardados inválido.')
+    }
+
+    return { ids, erro: '' }
+  } catch (error) {
+    console.error('Não foi possível carregar os gostos guardados.', error)
+    return { ids: [], erro: 'Não foi possível carregar os gostos guardados neste navegador.' }
+  }
 }
 
 export default function App() {
@@ -16,6 +34,8 @@ export default function App() {
   const [erroGet, setErroGet] = useState('')
   const [pesquisa, setPesquisa] = useState('')
   const [filtroPlataforma, setFiltroPlataforma] = useState('Todas')
+  const [estadoGostos, setEstadoGostos] = useState(carregarGostosGuardados)
+  const gostos = estadoGostos.ids
 
   useEffect(() => {
     async function carregarJogos() {
@@ -50,6 +70,27 @@ export default function App() {
     normalizar(jogo.name).includes(termo) &&
     (filtroPlataforma === 'Todas' || jogo.platform === filtroPlataforma)
   )
+  const jogosGostados = jogos.filter((jogo) => gostos.includes(jogo.id))
+
+  function guardarGostos(ids) {
+    try {
+      window.localStorage.setItem(GOSTOS_STORAGE_KEY, JSON.stringify(ids))
+      setEstadoGostos({ ids, erro: '' })
+    } catch (error) {
+      console.error('Não foi possível guardar os gostos.', error)
+      setEstadoGostos((estadoAtual) => ({
+        ...estadoAtual,
+        erro: 'Não foi possível guardar os gostos neste navegador.',
+      }))
+    }
+  }
+
+  function alternarGosto(id) {
+    const novosGostos = gostos.includes(id)
+      ? gostos.filter((gostoId) => gostoId !== id)
+      : [...gostos, id]
+    guardarGostos(novosGostos)
+  }
 
   // O jogo só sai da lista depois de o servidor confirmar (204).
   async function apagarJogo(id) {
@@ -72,6 +113,9 @@ export default function App() {
     }
 
     setJogos((listaAtual) => listaAtual.filter((jogo) => jogo.id !== id))
+    if (gostos.includes(id)) {
+      guardarGostos(gostos.filter((gostoId) => gostoId !== id))
+    }
   }
 
   return (
@@ -129,9 +173,42 @@ export default function App() {
 
         <div className="game-grid">
           {jogosVisiveis.map((jogo) => (
-            <Item key={jogo.id} jogo={jogo} onApagar={apagarJogo} />
+            <Item
+              key={jogo.id}
+              jogo={jogo}
+              onApagar={apagarJogo}
+              isGostado={gostos.includes(jogo.id)}
+              onToggleGosto={alternarGosto}
+            />
           ))}
         </div>
+      </section>
+
+      <section className="favorites-section" aria-labelledby="favorites-title">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">A TUA SELEÇÃO</p>
+            <h2 id="favorites-title">Gostos</h2>
+          </div>
+          <span className="game-count">{jogosGostados.length} {jogosGostados.length === 1 ? 'favorito' : 'favoritos'}</span>
+        </div>
+
+        {estadoGostos.erro && <p className="card-error" role="alert">{estadoGostos.erro}</p>}
+        {jogosGostados.length === 0 ? (
+          <p className="favorites-empty">Ainda não adicionaste jogos aos teus gostos. Usa o botão ♡ num jogo para o guardar aqui.</p>
+        ) : (
+          <div className="game-grid">
+            {jogosGostados.map((jogo) => (
+              <Item
+                key={jogo.id}
+                jogo={jogo}
+                onApagar={apagarJogo}
+                isGostado
+                onToggleGosto={alternarGosto}
+              />
+            ))}
+          </div>
+        )}
       </section>
       <footer>Projeto de Redes de Comunicação · Coleção de Jogos</footer>
     </main>
