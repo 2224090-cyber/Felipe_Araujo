@@ -57,6 +57,20 @@ app.post('/api/jogos', (req, res) => {
   return res.status(201).json(novoJogo)
 })
 
+// Apaga o jogo com o id indicado no URL.
+app.delete('/api/jogos/:id', (req, res) => {
+  const id = Number(req.params.id)
+  const indice = jogos.findIndex((jogo) => jogo.id === id)
+
+  if (indice === -1) {
+    return res.status(404).json({ error: 'Jogo não encontrado.' })
+  }
+
+  jogos.splice(indice, 1)
+  save()
+  return res.status(204).end()
+})
+
 app.listen(PORT, () => {
   console.log(`Servidor ativo em http://localhost:${PORT}`)
 })

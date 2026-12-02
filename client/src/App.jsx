@@ -38,6 +38,29 @@ export default function App() {
     setJogos((listaAtual) => [...listaAtual, dados])
   }
 
+  // O jogo só sai da lista depois de o servidor confirmar (204).
+  async function apagarJogo(id) {
+    let resposta
+    try {
+      resposta = await fetch(`${API_URL}/${id}`, { method: 'DELETE' })
+    } catch {
+      throw new Error('Não foi possível ligar ao servidor.')
+    }
+
+    if (resposta.status !== 204) {
+      let mensagem = 'Erro ao apagar o jogo.'
+      try {
+        const dados = await resposta.json()
+        if (dados?.error) mensagem = dados.error
+      } catch {
+        // Se a resposta não for JSON, mantém a mensagem genérica.
+      }
+      throw new Error(mensagem)
+    }
+
+    setJogos((listaAtual) => listaAtual.filter((jogo) => jogo.id !== id))
+  }
+
   return (
     <main className="app-shell">
       <header className="page-header">
@@ -63,7 +86,7 @@ export default function App() {
 
         <div className="game-grid">
           {jogos.map((jogo) => (
-            <Item key={jogo.id} jogo={jogo} />
+            <Item key={jogo.id} jogo={jogo} onApagar={apagarJogo} />
           ))}
         </div>
       </section>
