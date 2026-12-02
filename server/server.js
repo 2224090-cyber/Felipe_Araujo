@@ -23,6 +23,40 @@ app.get('/api/jogos', (req, res) => {
   res.json(jogos)
 })
 
+// Valida os dados e acrescenta um novo jogo à coleção.
+app.post('/api/jogos', (req, res) => {
+  const { name, platform, hours } = req.body
+  const plataformasValidas = ['PC', 'PS5', 'Switch']
+  const horas = Number(hours)
+
+  if (
+    typeof name !== 'string' ||
+    !name.trim() ||
+    typeof platform !== 'string' ||
+    !plataformasValidas.includes(platform) ||
+    hours === undefined ||
+    hours === null ||
+    hours === '' ||
+    !Number.isFinite(horas) ||
+    horas < 0
+  ) {
+    return res.status(400).json({ error: 'Dados inválidos. Indica um nome, uma plataforma válida e horas iguais ou superiores a zero.' })
+  }
+
+  const novoId = jogos.reduce((maiorId, jogo) => Math.max(maiorId, jogo.id), 0) + 1
+  const novoJogo = {
+    id: novoId,
+    name: name.trim(),
+    platform,
+    hours: horas
+  }
+
+  jogos.push(novoJogo)
+  save()
+
+  return res.status(201).json(novoJogo)
+})
+
 app.listen(PORT, () => {
   console.log(`Servidor ativo em http://localhost:${PORT}`)
 })

@@ -73,10 +73,12 @@ npm install
 npm run dev
 ```
 
-O servidor fica disponível em `http://localhost:3000`. O servidor carrega os cinco jogos iniciais de `server/jogos.json` quando arranca, disponibiliza a rota `GET /api/jogos` e inclui a função `save()` para persistir futuras alterações no ficheiro JSON.
+O servidor fica disponível em `http://localhost:3000`. O servidor carrega os cinco jogos iniciais de `server/jogos.json` quando arranca, disponibiliza a rota `GET /api/jogos` e inclui a função `save()` para persistir alterações no ficheiro JSON. A rota `POST /api/jogos` valida os campos obrigatórios, cria um identificador e guarda o novo jogo.
 
 ## Estado do projeto
 
 - Commit 1: definição do tema, estrutura inicial do client e contrato da API.
 - Commit 2: criação do servidor Express, configuração do CORS e suporte para pedidos com JSON.
 - Commit 3: criação de `server/jogos.json` com cinco jogos, leitura dos dados ao arrancar, função `save()` e rota `GET /api/jogos`.
+
+- Commit 4: implementação da rota `POST /api/jogos`, com validação dos dados, criação automática do `id`, persistência no JSON e resposta `201 Created` (ou `400 Bad Request` para dados inválidos).
