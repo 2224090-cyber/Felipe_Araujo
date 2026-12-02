@@ -4,11 +4,18 @@ import Item from './Item.jsx'
 import './App.css'
 
 const API_URL = 'http://localhost:3000/api/jogos'
+const plataformas = ['PC', 'PS5', 'Switch']
+
+function normalizar(texto) {
+  return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+}
 
 export default function App() {
   const [jogos, setJogos] = useState([])
   const [aCarregar, setACarregar] = useState(true)
   const [erroGet, setErroGet] = useState('')
+  const [pesquisa, setPesquisa] = useState('')
+  const [filtroPlataforma, setFiltroPlataforma] = useState('Todas')
 
   useEffect(() => {
     async function carregarJogos() {
@@ -37,6 +44,12 @@ export default function App() {
     if (!resposta.ok) throw new Error(dados?.error || 'Erro ao adicionar o jogo.')
     setJogos((listaAtual) => [...listaAtual, dados])
   }
+
+  const termo = normalizar(pesquisa)
+  const jogosVisiveis = jogos.filter((jogo) =>
+    normalizar(jogo.name).includes(termo) &&
+    (filtroPlataforma === 'Todas' || jogo.platform === filtroPlataforma)
+  )
 
   // O jogo só sai da lista depois de o servidor confirmar (204).
   async function apagarJogo(id) {
@@ -84,8 +97,38 @@ export default function App() {
         {erroGet && <p className="form-error" role="alert">{erroGet}</p>}
         {!aCarregar && !erroGet && jogos.length === 0 && <p className="status-message">Ainda não existem jogos na coleção.</p>}
 
+        <div className="filters">
+          <div>
+            <label htmlFor="search-name">Pesquisar por nome</label>
+            <input
+              id="search-name"
+              type="search"
+              value={pesquisa}
+              onChange={(event) => setPesquisa(event.target.value)}
+              placeholder="Ex.: zelda"
+            />
+          </div>
+          <div>
+            <label htmlFor="filter-platform">Plataforma</label>
+            <select
+              id="filter-platform"
+              value={filtroPlataforma}
+              onChange={(event) => setFiltroPlataforma(event.target.value)}
+            >
+              <option value="Todas">Todas</option>
+              {plataformas.map((plataforma) => (
+                <option key={plataforma} value={plataforma}>{plataforma}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <p className="results-info">A mostrar {jogosVisiveis.length} de {jogos.length}</p>
+        {!aCarregar && !erroGet && jogos.length > 0 && jogosVisiveis.length === 0 && (
+          <p className="status-message">Nenhum jogo corresponde à pesquisa.</p>
+        )}
+
         <div className="game-grid">
-          {jogos.map((jogo) => (
+          {jogosVisiveis.map((jogo) => (
             <Item key={jogo.id} jogo={jogo} onApagar={apagarJogo} />
           ))}
         </div>
