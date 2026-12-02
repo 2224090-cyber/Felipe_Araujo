@@ -1,122 +1,79 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useEffect, useState } from 'react'
+import Formulario from './Formulario.jsx'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+const API_URL = 'http://localhost:3000/api/jogos'
+
+export default function App() {
+  const [jogos, setJogos] = useState([])
+  const [aCarregar, setACarregar] = useState(true)
+  const [erroGet, setErroGet] = useState('')
+
+  useEffect(() => {
+    async function carregarJogos() {
+      try {
+        const resposta = await fetch(API_URL)
+        if (!resposta.ok) throw new Error('Não foi possível carregar a coleção.')
+        const dados = await resposta.json()
+        setJogos(dados)
+      } catch (error) {
+        setErroGet('Não foi possível ligar ao servidor. Confirma se o Express está ativo na porta 3000.')
+      } finally {
+        setACarregar(false)
+      }
+    }
+    carregarJogos()
+  }, [])
+
+  async function adicionarJogo(novoJogo) {
+    const resposta = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(novoJogo),
+    })
+
+    const dados = resposta.status === 204 ? null : await resposta.json()
+    if (!resposta.ok) throw new Error(dados?.error || 'Erro ao adicionar o jogo.')
+    setJogos((listaAtual) => [...listaAtual, dados])
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <main className="app-shell">
+      <header className="page-header">
+        <p className="eyebrow">A MINHA BIBLIOTECA</p>
+        <h1>Coleção de Jogos</h1>
+        <p className="subtitle">Organiza os teus jogos e acompanha as horas jogadas.</p>
+      </header>
 
-      <div className="ticks"></div>
+      <Formulario onAdicionar={adicionarJogo} />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+      <section className="collection" aria-labelledby="collection-title">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">A TUA LISTA</p>
+            <h2 id="collection-title">Jogos da coleção</h2>
+          </div>
+          <span className="game-count">{jogos.length} {jogos.length === 1 ? 'jogo' : 'jogos'}</span>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
+
+        {aCarregar && <p className="status-message">A carregar jogos…</p>}
+        {erroGet && <p className="form-error" role="alert">{erroGet}</p>}
+        {!aCarregar && !erroGet && jogos.length === 0 && <p className="status-message">Ainda não existem jogos na coleção.</p>}
+
+        <div className="game-grid">
+          {jogos.map((jogo) => (
+            <article className="game-card" key={jogo.id}>
+              <div className="game-card-top">
+                <span className="platform-tag">{jogo.platform}</span>
+                <span className="game-id">#{jogo.id}</span>
+              </div>
+              <h3>{jogo.name}</h3>
+              <p className="hours"><strong>{jogo.hours}</strong> horas jogadas</p>
+            </article>
+          ))}
         </div>
       </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <footer>Projeto de Redes de Comunicação · Coleção de Jogos</footer>
+    </main>
   )
 }
-
-export default App

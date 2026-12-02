@@ -55,11 +55,13 @@ A API será disponibilizada pelo servidor Express em `http://localhost:3000` e u
 
 O projeto utiliza dois terminais, um para o client e outro para o servidor.
 
-### Client React
+
+### Client React 
 
 Na pasta `client/`:
 
 ```bash
+cd  client
 npm install
 npm run dev
 ```
@@ -69,16 +71,16 @@ npm run dev
 Na pasta `server/`:
 
 ```bash
+cd  server
 npm install
 npm run dev
 ```
-
-O servidor fica disponível em `http://localhost:3000`. O servidor carrega os cinco jogos iniciais de `server/jogos.json` quando arranca, disponibiliza a rota `GET /api/jogos` e inclui a função `save()` para persistir alterações no ficheiro JSON. A rota `POST /api/jogos` valida os campos obrigatórios, cria um identificador e guarda o novo jogo.
+O servidor fica disponível em `http://localhost:3000`. O servidor carrega os cinco jogos iniciais de `server/jogos.json` quando arranca, disponibiliza a rota `GET /api/jogos` e inclui a função `save()` para persistir alterações no ficheiro JSON. A rota `POST /api/jogos` valida os campos obrigatórios, cria um identificador e guarda o novo jogo. A aplicação React, em `http://localhost:5173`, consulta a lista através de GET e permite acrescentar jogos através de POST.
 
 ## Estado do projeto
 
 - Commit 1: definição do tema, estrutura inicial do client e contrato da API.
 - Commit 2: criação do servidor Express, configuração do CORS e suporte para pedidos com JSON.
 - Commit 3: criação de `server/jogos.json` com cinco jogos, leitura dos dados ao arrancar, função `save()` e rota `GET /api/jogos`.
-
 - Commit 4: implementação da rota `POST /api/jogos`, com validação dos dados, criação automática do `id`, persistência no JSON e resposta `201 Created` (ou `400 Bad Request` para dados inválidos).
+- Commit 5: criação do formulário React e integração do client com as rotas GET e POST, incluindo estados de carregamento e erro.
