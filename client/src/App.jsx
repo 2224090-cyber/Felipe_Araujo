@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Formulario from './Formulario.jsx'
+import Item from './Item.jsx'
 import './App.css'
 
 const API_URL = 'http://localhost:3000/api/jogos'
@@ -16,7 +17,7 @@ export default function App() {
         if (!resposta.ok) throw new Error('Não foi possível carregar a coleção.')
         const dados = await resposta.json()
         setJogos(dados)
-      } catch (error) {
+      } catch {
         setErroGet('Não foi possível ligar ao servidor. Confirma se o Express está ativo na porta 3000.')
       } finally {
         setACarregar(false)
@@ -62,14 +63,7 @@ export default function App() {
 
         <div className="game-grid">
           {jogos.map((jogo) => (
-            <article className="game-card" key={jogo.id}>
-              <div className="game-card-top">
-                <span className="platform-tag">{jogo.platform}</span>
-                <span className="game-id">#{jogo.id}</span>
-              </div>
-              <h3>{jogo.name}</h3>
-              <p className="hours"><strong>{jogo.hours}</strong> horas jogadas</p>
-            </article>
+            <Item key={jogo.id} jogo={jogo} />
           ))}
         </div>
       </section>

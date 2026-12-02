@@ -28,5 +28,11 @@
     "name": "The Legend of Zelda: Tears of the Kingdom",
     "platform": "Switch",
     "hours": 60
+  },
+  {
+    "id": 6,
+    "name": "gensin impact",
+    "platform": "PC",
+    "hours": 1408
   }
 ]

@@ -6,10 +6,11 @@ h1, h2, h3, p { margin-top: 0; }
 h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 h1 { margin-bottom: 8px; color: #fff; font-size: clamp(2.2rem, 6vw, 3.6rem); letter-spacing: -.055em; }
 .subtitle { margin-bottom: 0; color: #9da7b9; }
-.game-form { display: grid; grid-template-columns: 1fr 1fr 1fr auto; align-items: end; gap: 12px; padding: 22px; background: #191e2a; border: 1px solid #2a3244; border-radius: 16px; }
+.game-form { display: grid; grid-template-columns: 1.6fr 1fr 1fr auto; align-items: end; gap: 12px; padding: 22px; background: #191e2a; border: 1px solid #2a3244; border-radius: 16px; }
 .game-form h2 { grid-column: 1 / -1; margin: 0 0 4px; font-size: 1.15rem; }
-.game-form label { grid-row: 2; color: #aeb8ca; font-size: .82rem; }
-.game-form input, .game-form select { width: 100%; min-width: 0; margin-top: 7px; padding: 11px 12px; color: #f3f5fa; background: #101520; border: 1px solid #343e53; border-radius: 9px; }
+.form-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.game-form label { color: #aeb8ca; font-size: .82rem; }
+.game-form input, .game-form select { width: 100%; min-width: 0; height: 43px; padding: 11px 12px; color: #f3f5fa; background: #101520; border: 1px solid #343e53; border-radius: 9px; }
 .game-form button { min-height: 43px; padding: 0 18px; color: #10131b; background: #a8b4ff; border: 0; border-radius: 9px; font-weight: 700; cursor: pointer; }
 .game-form button:disabled { opacity: .6; cursor: wait; }
 .form-error { grid-column: 1 / -1; margin: 0; color: #ff9caa; font-size: .88rem; }
@@ -27,4 +28,8 @@ h1 { margin-bottom: 8px; color: #fff; font-size: clamp(2.2rem, 6vw, 3.6rem); let
 .hours strong { color: #dce2ff; font-size: 1rem; }
 .status-message { color: #aab4c7; }
 footer { margin-top: 55px; color: #657087; text-align: center; font-size: .78rem; }
-@media (max-width: 760px) { .app-shell { padding-top: 35px; } .game-form { grid-template-columns: 1fr; } .game-form label { grid-row: auto; } .game-form button { width: 100%; } }
+@media (max-width: 760px) { .app-shell { padding-top: 35px; } .game-form { grid-template-columns: 1fr; } .game-form button { width: 100%; } }
+.game-card { display: flex; flex-direction: column; }
+.delete-button { align-self: flex-start; margin-top: auto; padding: 7px 14px; color: #ffb4bf; background: transparent; border: 1px solid #5a3039; border-radius: 8px; font-size: .82rem; font-weight: 600; cursor: pointer; }
+.delete-button:hover { background: #3a1f26; }
+.hours { margin-bottom: 16px; }

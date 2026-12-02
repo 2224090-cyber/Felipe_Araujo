@@ -34,19 +34,25 @@ export default function Formulario({ onAdicionar }) {
   return (
     <form className="game-form" onSubmit={handleSubmit}>
       <h2>Adicionar jogo</h2>
-      <label htmlFor="game-name">Nome do jogo</label>
-      <input id="game-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Minecraft" required />
+      <div className="form-field">
+        <label htmlFor="game-name">Nome do jogo</label>
+        <input id="game-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Minecraft" required />
+      </div>
 
-      <label htmlFor="game-platform">Plataforma</label>
-      <select id="game-platform" value={platform} onChange={(e) => setPlatform(e.target.value)}>
-        {plataformas.map((item) => <option key={item} value={item}>{item}</option>)}
-      </select>
+      <div className="form-field">
+        <label htmlFor="game-platform">Plataforma</label>
+        <select id="game-platform" value={platform} onChange={(e) => setPlatform(e.target.value)}>
+          {plataformas.map((item) => <option key={item} value={item}>{item}</option>)}
+        </select>
+      </div>
 
-      <label htmlFor="game-hours">Horas jogadas</label>
-      <input id="game-hours" type="number" min="0" step="any" value={hours} onChange={(e) => setHours(e.target.value)} placeholder="Ex.: 25" required />
+      <div className="form-field">
+        <label htmlFor="game-hours">Horas jogadas</label>
+        <input id="game-hours" type="number" min="0" step="any" value={hours} onChange={(e) => setHours(e.target.value)} placeholder="Ex.: 25" required />
+      </div>
 
-      {erro && <p className="form-error" role="alert">{erro}</p>}
       <button type="submit" disabled={aEnviar}>{aEnviar ? 'A adicionar…' : 'Adicionar jogo'}</button>
+      {erro && <p className="form-error" role="alert">{erro}</p>}
     </form>
   )
 }
