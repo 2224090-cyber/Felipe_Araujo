@@ -132,7 +132,7 @@ Possíveis melhorias futuras:
 |---|---|
 | _(preencher data)_ | Commits 1 a 5: tema, servidor, GET, POST e formulário. |
 | _(preencher data)_ | Commits 6 a 8: componente `Item`, rota DELETE e botão «Apagar». |
-| _(preencher data)_ | Commits 9 a 11: pesquisa, filtros, documentação e secção «Gostos». |
+| _(preencher data)_ | Commits 9 a 12: pesquisa, filtros, documentação e secção «Gostos». |
 
 ## Utilização de IA
 
