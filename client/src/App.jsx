@@ -121,9 +121,8 @@ export default function App() {
   return (
     <main className="app-shell">
       <header className="page-header">
-        <p className="eyebrow">A MINHA BIBLIOTECA</p>
         <h1>Coleção de Jogos</h1>
-        <p className="subtitle">Organiza os teus jogos e acompanha as horas jogadas.</p>
+        <p className="page-intro">Organiza os teus jogos e acompanha as horas jogadas.</p>
       </header>
 
       <Formulario onAdicionar={adicionarJogo} />

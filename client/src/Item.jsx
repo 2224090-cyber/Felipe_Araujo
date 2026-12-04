@@ -18,6 +18,7 @@ export default function Item({ jogo, onApagar, isGostado, onToggleGosto }) {
 
   return (
     <article className="game-card">
+      {jogo.image && <img className="game-card-image" src={jogo.image} alt={`Capa de ${jogo.name}`} />}
       <div className="game-card-top">
         <span className="platform-tag">{jogo.platform}</span>
         <span className="game-id">#{jogo.id}</span>

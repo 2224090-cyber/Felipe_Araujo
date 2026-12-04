@@ -6,9 +6,10 @@ const path = require('path')
 const app = express()
 const PORT = 3000
 const jogosPath = path.join(__dirname, 'jogos.json')
+const MAX_IMAGE_SIZE_BYTES = 1024 * 1024
 
 app.use(cors())
-app.use(express.json())
+app.use(express.json({ limit: '2mb' }))
 
 // Carrega os jogos guardados quando o servidor arranca.
 let jogos = JSON.parse(fs.readFileSync(jogosPath, 'utf8'))
@@ -25,9 +26,24 @@ app.get('/api/jogos', (req, res) => {
 
 // Valida os dados e acrescenta um novo jogo à coleção.
 app.post('/api/jogos', (req, res) => {
-  const { name, platform, hours } = req.body
+  const { name, platform, hours, image } = req.body
   const plataformasValidas = ['PC', 'PS5', 'Switch']
   const horas = Number(hours)
+  const imagemCorrespondencia = typeof image === 'string'
+    ? image.match(/^data:image\/(?:jpeg|png|gif|webp);base64,([A-Za-z0-9+/]+={0,2})$/)
+    : null
+  const imagemBytes = imagemCorrespondencia
+    ? Buffer.from(imagemCorrespondencia[1], 'base64')
+    : null
+  const imagemValida = image === undefined || (
+    imagemBytes !== null &&
+    imagemBytes.length <= MAX_IMAGE_SIZE_BYTES &&
+    imagemBytes.toString('base64') === imagemCorrespondencia[1]
+  )
+
+  if (!imagemValida) {
+    return res.status(400).json({ error: 'A imagem deve ser JPG, PNG, GIF ou WebP e ter até 1 MB.' })
+  }
 
   if (
     typeof name !== 'string' ||
@@ -48,7 +64,8 @@ app.post('/api/jogos', (req, res) => {
     id: novoId,
     name: name.trim(),
     platform,
-    hours: horas
+    hours: horas,
+    ...(image ? { image } : {})
   }
 
   jogos.push(novoJogo)

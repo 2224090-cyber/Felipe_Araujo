@@ -4,7 +4,7 @@ Projeto final de Redes de Comunicação — aplicação React (Vite) e API REST 
 
 ## Tema e formato dos dados
 
-A aplicação permite gerir uma coleção de jogos. Cada jogo tem um identificador, um nome, uma plataforma e o número de horas jogadas.
+A aplicação permite gerir uma coleção de jogos. Cada jogo tem um identificador, um nome, uma plataforma e o número de horas jogadas, e pode incluir uma imagem de capa.
 
 Exemplo de jogo:
 
@@ -13,7 +13,8 @@ Exemplo de jogo:
   "id": 1,
   "name": "Minecraft",
   "platform": "PC",
-  "hours": 120
+  "hours": 120,
+  "image": "data:image/png;base64,..."
 }
 ```
 
@@ -26,7 +27,7 @@ A API está disponível em `http://localhost:3000` e utiliza JSON.
 | Método | Rota | Pedido | Resposta esperada |
 |---|---|---|---|
 | `GET` | `/api/jogos` | Sem corpo | `200 OK` e um array com todos os jogos. |
-| `POST` | `/api/jogos` | `{ "name": "Minecraft", "platform": "PC", "hours": 120 }` | `201 Created` e o jogo criado, incluindo o `id`. |
+| `POST` | `/api/jogos` | `{ "name": "Minecraft", "platform": "PC", "hours": 120, "image": "data:image/png;base64,..." }` | `201 Created` e o jogo criado, incluindo o `id`. |
 | `DELETE` | `/api/jogos/:id` | O `id` é indicado no URL. | `204 No Content` quando apagado; `404 Not Found` se não existir. |
 
 ### Validação do POST
@@ -34,12 +35,13 @@ A API está disponível em `http://localhost:3000` e utiliza JSON.
 - `name` é obrigatório e não pode ficar vazio.
 - `platform` é obrigatório e deve corresponder a uma opção disponível (`PC`, `PS5` ou `Switch`).
 - `hours` é obrigatório, tem de ser numérico e maior ou igual a zero.
+- `image` é opcional; se indicado, tem de ser uma imagem JPG, PNG, GIF ou WebP até 1 MB, codificada como data URL.
 - Se os dados forem inválidos, a API responde `400 Bad Request` com `{ "error": "mensagem" }` e não guarda o jogo.
 - Se forem válidos, o servidor cria um `id`, guarda o jogo e responde `201 Created` com o objeto criado.
 
 ### Regras comuns
 
-- Os objetos devolvidos por `GET` e `POST` têm os campos `id`, `name`, `platform` e `hours`.
+- Os objetos devolvidos por `GET` e `POST` têm os campos `id`, `name`, `platform` e `hours`, e incluem `image` quando existe uma capa.
 - Os identificadores são únicos entre os jogos guardados.
 - Os dados são persistidos no ficheiro `server/jogos.json`.
 - A rota `DELETE` responde sem corpo (`204`) quando a operação tem sucesso.
@@ -47,8 +49,8 @@ A API está disponível em `http://localhost:3000` e utiliza JSON.
 
 ## Responsabilidades
 
-- Aluno 1: Feature A — acrescentar jogos (rota `POST` e formulário React).
-- Aluno 2: Feature B — explorar e apagar jogos (rota `DELETE`, botão apagar, pesquisa e filtro).
+- Felipe Garcia: Feature A — acrescentar jogos (rota `POST` e formulário React).
+- Rodrigo Araújo: Feature B — explorar e apagar jogos (rota `DELETE`, botão apagar, pesquisa e filtro).
 - `App.jsx` e a integração entre client e server são partilhados; combinar alterações antes de editar estes ficheiros.
 
 ## Como executar o projeto
@@ -85,6 +87,7 @@ O servidor fica disponível em `http://localhost:3000`.
 - Permite pesquisar por nome, ignorando maiúsculas e acentos, e filtrar por plataforma.
 - Apresenta a contagem de resultados no formato «A mostrar X de Y».
 - Permite acrescentar jogos através do formulário e da rota `POST`.
+- Permite carregar uma imagem opcional do dispositivo para cada jogo e apresenta-a no cartão.
 - Permite apagar jogos através do botão «Apagar» e da rota `DELETE`. O jogo só desaparece da lista depois de o servidor confirmar a operação.
 - Permite marcar jogos de que gostas e consultá-los na secção «Gostos».
 
